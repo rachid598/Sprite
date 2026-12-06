@@ -1835,7 +1835,16 @@ function applyStrings() {
 
 function init() {
   // Avant toute lecture : la saison détermine la clé de stockage.
-  setSaison(store.loadPref('saison', SAISON_DEFAUT));
+  // Quand une nouvelle saison devient celle par défaut, on l'ouvre une fois
+  // automatiquement tout en laissant ensuite l'utilisateur changer d'onglet.
+  const defautVu = store.loadPref('saisonDefaut', null);
+  const saisonInitiale =
+    defautVu !== SAISON_DEFAUT ? SAISON_DEFAUT : store.loadPref('saison', SAISON_DEFAUT);
+  if (defautVu !== SAISON_DEFAUT) {
+    store.savePref('saisonDefaut', SAISON_DEFAUT);
+    store.savePref('saison', SAISON_DEFAUT);
+  }
+  setSaison(saisonInitiale);
 
   const saved = store.load();
   state.owned = saved.owned;
