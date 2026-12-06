@@ -284,17 +284,17 @@ const fr = {
     onewishwillow: 'Extrait les esprits équipés des adversaires éliminés. Repousse les objets et les joueurs lorsque vous subissez des dégâts ; révèle votre position sur la carte lorsque vous le retirez.',
   },
   name: {
-    // Infinité Saison 1 (Chapitre 8 Saison 1)
-    fixem: 'Fixem',
-    specks: 'Specks',
-    stitchup: 'Dr Bobo', // Nom français en jeu (affiché « Stitchup » sur Neko-V)
-    burdie: 'Burdie',
-    durrry: 'Durrry',
-    maddival: 'Maddival',
-    cammo: 'Cammo',
-    dirk: 'Dirk',
+    // Infinité Saison 1 (Chapitre 8 Saison 1) — noms FR relevés le 6 décembre 2026
+    fixem: 'Mécanou',
+    specks: 'Miss Malice',
+    stitchup: 'Dr Bobo',
+    burdie: 'Burdies',
+    durrry: 'Durrr',
+    maddival: 'Mehdival',
+    cammo: 'Arty', // Complété via SpriteLocker FR (encore « Cammo » sur Neko-V)
+    dirk: 'Roublarde',
     nox: 'Nox',
-    fin: 'Fin',
+    fin: 'Finny', // Complété via SpriteLocker FR (encore « Fin » sur Neko-V)
 
     frecinette: 'Frécinette Pelée',
     pierroquet: 'Pierroquet',
