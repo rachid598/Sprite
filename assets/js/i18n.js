@@ -165,6 +165,8 @@ const fr = {
     trickortreat: 'Farce ou friandise',
     lucky: 'Chanceux',
     cursed: 'Maudit',
+    infinite: 'Infinité',
+    requiem: 'Requiem',
   },
   /*
    * Effets propres à une variante, cumulables avec celui du Sprite. Textes
@@ -187,8 +189,21 @@ const fr = {
     trickortreat: 'Chance de faire apparaître des bonbons en ouvrant un contenant.',
     lucky: 'Révèle les coffres à proximité.',
     cursed: 'Augmente les chances de trouver des Sprites rares, mais vous subissez des dégâts dans l\'eau.',
+    infinite: 'Octroie de la poussière spirituelle toutes les quelques secondes dans les lieux-dits de l\'Infinité.',
   },
   ability: {
+    // Infinité Saison 1 (Chapitre 8 Saison 1)
+    fixem: 'Les véhicules dans lesquels vous montez ont plus de PV et consomment moins de carburant ; les PV supplémentaires augmentent à chaque niveau.',
+    specks: 'Les esprits dans votre inventaire gagnent un pourcentage de l’XP d’esprit obtenue ; le pourcentage augmente à chaque niveau.',
+    stitchup: 'Tous les effets de soin soignent davantage ; le bonus augmente à chaque niveau.',
+    burdie: 'Les alliés proches reçoivent une partie de tout consommable de soin que vous utilisez ; la part partagée augmente à chaque niveau.',
+    durrry: 'Chance de trouver de la nourriture en fouillant des conteneurs, et la nourriture confère des soins bonus ; les chances augmentent à chaque niveau.',
+    maddival: 'Fait apparaître une mini bulle protectrice sur vous lorsque votre bouclier se brise ; sa durée augmente à chaque niveau.',
+    cammo: 'Octroie des munitions à chaque montée de niveau ; au niveau maximum, chaque élimination donne aussi des munitions.',
+    dirk: 'Rester accroupi quelques secondes confère un camouflage temporaire ; sa durée augmente à chaque niveau.',
+    nox: 'Réduit tous les délais de récupération et temps de recharge ; la réduction augmente à chaque niveau.',
+    fin: 'Tant que vous êtes un Infini et au niveau maximum, permet d’équiper deux objets de rareté Infinie ; éliminer d’autres Infinis fait monter cet esprit au niveau maximum.',
+
     minihatsune: 'Accorde une bulle de l’amitié en faisant une emote avec d’autres joueurs ; le temps de recharge diminue à chaque niveau.',
     zee: 'Accorde des charges de dash Point Zéro régénérantes ; leur nombre maximal augmente et leur temps de recharge diminue à chaque niveau.',
     siroscar: 'Augmente les dégâts de pioche et accorde un bonus de vitesse temporaire lorsque le bouclier est détruit.',
@@ -269,6 +284,18 @@ const fr = {
     onewishwillow: 'Extrait les esprits équipés des adversaires éliminés. Repousse les objets et les joueurs lorsque vous subissez des dégâts ; révèle votre position sur la carte lorsque vous le retirez.',
   },
   name: {
+    // Infinité Saison 1 (Chapitre 8 Saison 1)
+    fixem: 'Fixem',
+    specks: 'Specks',
+    stitchup: 'Stitchup',
+    burdie: 'Burdie',
+    durrry: 'Durrry',
+    maddival: 'Maddival',
+    cammo: 'Cammo',
+    dirk: 'Dirk',
+    nox: 'Nox',
+    fin: 'Fin',
+
     frecinette: 'Frécinette Pelée',
     pierroquet: 'Pierroquet',
     barryopoisson: 'Barry O Poisson',

@@ -934,14 +934,76 @@ const SLOT_ORDER_ONEPIECE = [
   'lilflacko:gold', 'liluzivertjr:gold', 'tadore:gold',
 ];
 
+/*
+ * Fortnite Infinité — Saison 1 (Chapitre 8 Saison 1), relevé Neko-V du 6 décembre 2026.
+ * 10 familles d'esprits / 21 cases (Normal + Infinité pour chacune, plus Requiem pour Nox).
+ * Les taux « none » du site source restent non confirmés.
+ */
+const VARIANTS_INFINITE = [
+  { id: 'normal', accent: '#8ab4ff' },
+  { id: 'infinite', accent: '#f45bff' },
+  { id: 'requiem', accent: '#8f6bff' },
+];
+
+const SPRITES_INFINITE = [
+  { id: 'fixem', rarity: 'rare', shape: 'orb', palette: ['#ffad5a', '#a14e12'] },
+  { id: 'specks', rarity: 'rare', shape: 'glasses', palette: ['#7be0ff', '#2b6cb0'] },
+  { id: 'stitchup', rarity: 'rare', shape: 'orb', palette: ['#86efac', '#1f7a4c'] },
+  { id: 'burdie', rarity: 'epic', shape: 'duck', palette: ['#93c5fd', '#2563eb'] },
+  { id: 'durrry', rarity: 'epic', shape: 'orb', palette: ['#facc15', '#b45309'] },
+  { id: 'maddival', rarity: 'epic', shape: 'shield', palette: ['#c4b5fd', '#5b21b6'] },
+  { id: 'cammo', rarity: 'legendary', shape: 'helmet', palette: ['#86c77c', '#2d5730'] },
+  { id: 'dirk', rarity: 'legendary', shape: 'ghost', palette: ['#60a5fa', '#1e3a8a'] },
+  { id: 'nox', rarity: 'legendary', shape: 'moon', palette: ['#60a5fa', '#1d4ed8'] },
+  { id: 'fin', rarity: 'mythic', shape: 'bolt', palette: ['#63e6ff', '#d946ef'] },
+].map((sprite) => ({
+  ...sprite,
+  dropRate: 0,
+  dropUnverified: true,
+  variants: sprite.id === 'nox' ? ['normal', 'infinite', 'requiem'] : ['normal', 'infinite'],
+  unreleased: [],
+  ability: { verified: true },
+}));
+
+// Figé dès publication : nouveaux couples uniquement en fin de cette liste.
+const SLOT_ORDER_INFINITE = [
+  'fixem:normal', 'fixem:infinite',
+  'specks:normal', 'specks:infinite',
+  'stitchup:normal', 'stitchup:infinite',
+  'burdie:normal', 'burdie:infinite',
+  'durrry:normal', 'durrry:infinite',
+  'maddival:normal', 'maddival:infinite',
+  'cammo:normal', 'cammo:infinite',
+  'dirk:normal', 'dirk:infinite',
+  'nox:normal', 'nox:infinite', 'nox:requiem',
+  'fin:normal', 'fin:infinite',
+];
+
 export const SAISONS = [
+  {
+    id: 'infinite',
+    nom: 'Infinité S1',
+    sousTitre: 'Chapitre 8',
+    cle: 'spiritdex:infinite',
+    codeVersion: 6, // version de partage unique, pas un numéro de saison officiel
+    encours: true,
+    sprites: SPRITES_INFINITE,
+    variants: VARIANTS_INFINITE,
+    renames: {},
+    variantRenames: {},
+    slotOrder: SLOT_ORDER_INFINITE,
+    dataDate: '2026-12-06',
+    dropDate: '',
+    codes: [],
+    cleCodes: 'spiritdex:codes:infinite',
+  },
   {
     id: 'onepiece',
     nom: 'Saison One Piece',
     sousTitre: 'Sprites',
     cle: 'spiritdex:onepiece',
     codeVersion: 5, // version de partage unique, pas un numéro de saison officiel
-    encours: true,
+    encours: false,
     sprites: SPRITES_ONEPIECE,
     variants: VARIANTS_ONEPIECE,
     renames: {},
@@ -988,7 +1050,7 @@ export const SAISONS = [
   },
 ];
 
-export const SAISON_DEFAUT = 'onepiece';
+export const SAISON_DEFAUT = 'infinite';
 export const getSaison = (id) => SAISONS.find((s) => s.id === id) || SAISONS[0];
 
 /*

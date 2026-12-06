@@ -110,6 +110,8 @@ const VARIANT_PAINT = {
   loothacker: ['#7dd3fc', '#0b5c93'],
   lucky: ['#ffe487', '#c78d0a'],
   cursed: ['#b58cff', '#4a0e73'],
+  infinite: ['#63e6ff', '#f45bff'],
+  requiem: ['#8f6bff', '#261466'],
 };
 
 let uid = 0;
