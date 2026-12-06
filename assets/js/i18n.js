@@ -287,7 +287,7 @@ const fr = {
     // Infinité Saison 1 (Chapitre 8 Saison 1)
     fixem: 'Fixem',
     specks: 'Specks',
-    stitchup: 'Stitchup',
+    stitchup: 'Dr Bobo', // Nom français en jeu (affiché « Stitchup » sur Neko-V)
     burdie: 'Burdie',
     durrry: 'Durrry',
     maddival: 'Maddival',
