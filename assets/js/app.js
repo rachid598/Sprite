@@ -14,6 +14,8 @@ import {
   SAISON_DEFAUT,
   setSaison,
   unreleasedOf,
+  localDateIso,
+  ressortiesPour,
 } from './data.js';
 import { getStrings } from './i18n.js';
 import { VERSION_APP } from './version.js';
@@ -39,6 +41,7 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const state = {
   owned: new Set(),
   mastered: new Set(), // sous-ensemble de `owned` : les cases montees au niveau max
+  returns: new Map(), // saisonId -> { saison, owned, mastered, updatedAt } pour les ressorties
   status: 'all', // all | owned | missing
   rarities: new Set(),
   variants: new Set(),
@@ -265,6 +268,7 @@ function changerSaison(id) {
   state.updatedAt = saved.updatedAt;
   state.codes = store.loadCodes();
   if (saved.migrated) store.save(state.owned, state.mastered, state.updatedAt);
+  chargerRessorties();
 
   // Les variantes diffèrent d'une saison à l'autre : un filtre gardé pointerait
   // sur une variante inexistante et masquerait tout.
@@ -414,6 +418,282 @@ function renderGrid() {
   $('#result-count').textContent = fill(label, { '%d': visible.length });
 
   majBadgeFiltres();
+  renderReturns();
+}
+
+/* ----------------------------------------------------------- ressorties */
+
+/** Date courte (« 12 déc. ») pour les badges de ressortie programmée. */
+function dateCourte(iso) {
+  const d = new Date(`${iso}T00:00:00`);
+  return Number.isNaN(d.getTime())
+    ? iso
+    : d.toLocaleDateString(lang, { day: 'numeric', month: 'short' });
+}
+
+/** Charge en mémoire la progression des saisons d'origine citées en ressortie. */
+function chargerRessorties() {
+  state.returns.clear();
+  for (const r of SAISON.ressorties || []) {
+    if (state.returns.has(r.saison)) continue;
+    const origine = SAISONS.find((s) => s.id === r.saison);
+    if (!origine) continue;
+    const saved = store.loadSeason(origine);
+    if (saved.migrated) store.saveSeason(origine, saved.owned, saved.mastered, saved.updatedAt);
+    state.returns.set(origine.id, {
+      saison: origine,
+      owned: saved.owned,
+      mastered: saved.mastered,
+      updatedAt: saved.updatedAt,
+    });
+  }
+}
+
+const colRessortie = (saisonId) =>
+  state.returns.get(saisonId) || { owned: new Set(), mastered: new Set(), updatedAt: 0 };
+
+const niveauRessortie = (col, slot) => (col.mastered.has(slot) ? 2 : col.owned.has(slot) ? 1 : 0);
+
+function poserNiveauRessortie(col, slot, niveau) {
+  col.owned.delete(slot);
+  col.mastered.delete(slot);
+  if (niveau >= 1) col.owned.add(slot);
+  if (niveau >= 2) col.mastered.add(slot);
+}
+
+const pousseursRessortie = new Map();
+function pousserRessortiePlusTard(origine) {
+  if (!syncState.config || !navigator.onLine) return;
+  let fn = pousseursRessortie.get(origine.id);
+  if (!fn) {
+    fn = sync.debounce(async () => {
+      if (!syncState.config || !navigator.onLine) return;
+      const col = state.returns.get(origine.id);
+      if (!col) return;
+      try {
+        await sync.push(
+          syncState.config,
+          col.owned,
+          col.mastered,
+          col.updatedAt,
+          store.loadCodesFor(origine),
+          origine
+        );
+      } catch {
+        /* hors ligne ou erreur temporaire : le stockage local reste intact */
+      }
+    });
+    pousseursRessortie.set(origine.id, fn);
+  }
+  fn();
+}
+
+function matchesReturnFilters(item) {
+  const { sprite, origine } = item;
+  if (state.rarities.size && !state.rarities.has(sprite.rarity)) return false;
+
+  if (state.query) {
+    const haystack = `${nameOf(sprite)} ${sprite.id} ${t.rarity[sprite.rarity]} ${origine.nom}`.toLowerCase();
+    if (!haystack.includes(state.query)) return false;
+  }
+
+  const col = colRessortie(origine.id);
+  const variants = state.variants.size
+    ? sprite.variants.filter((v) => state.variants.has(v))
+    : sprite.variants;
+  if (!variants.length) return false;
+
+  if (state.status === 'owned') return variants.some((v) => col.owned.has(slotId(sprite.id, v)));
+  if (state.status === 'missing') return variants.some((v) => !col.owned.has(slotId(sprite.id, v)));
+  if (state.status === 'mastered') return variants.some((v) => col.mastered.has(slotId(sprite.id, v)));
+  return true;
+}
+
+function sortReturns(list) {
+  const byName = (a, b) => nameOf(a.sprite).localeCompare(nameOf(b.sprite), lang);
+  const ownedOf = (x) => {
+    const col = colRessortie(x.origine.id);
+    return x.sprite.variants.filter((v) => col.owned.has(slotId(x.sprite.id, v))).length;
+  };
+  const masteredOf = (x) => {
+    const col = colRessortie(x.origine.id);
+    return x.sprite.variants.filter((v) => col.mastered.has(slotId(x.sprite.id, v))).length;
+  };
+  const sorters = {
+    rarity: (a, b) =>
+      RARITY_INDEX[a.sprite.rarity].order - RARITY_INDEX[b.sprite.rarity].order || byName(a, b),
+    name: byName,
+    progress: (a, b) =>
+      (b.sprite.variants.length ? ownedOf(b) / b.sprite.variants.length : 0) -
+      (a.sprite.variants.length ? ownedOf(a) / a.sprite.variants.length : 0) || byName(a, b),
+    mastery: (a, b) => masteredOf(b) - masteredOf(a) || byName(a, b),
+    drop: (a, b) => a.sprite.dropRate - b.sprite.dropRate || byName(a, b),
+  };
+  // Les ressorties déjà actives apparaissent toujours avant les programmées.
+  const cmp = sorters[state.sort] || sorters.rarity;
+  return [...list].sort((a, b) => Number(b.actif) - Number(a.actif) || cmp(a, b));
+}
+
+function returnCardHtml(item) {
+  const { sprite, origine, actif, depuis } = item;
+  const col = colRessortie(origine.id);
+  const owned = sprite.variants.filter((v) => col.owned.has(slotId(sprite.id, v))).length;
+  const total = sprite.variants.length;
+  const complete = total > 0 && owned === total;
+  const allMast = total > 0 && sprite.variants.every((v) => col.mastered.has(slotId(sprite.id, v)));
+  const rarity = RARITY_INDEX[sprite.rarity];
+
+  const variants = sprite.variants
+    .map((v) => {
+      const id = slotId(sprite.id, v);
+      const niveau = niveauRessortie(col, id);
+      const dim = state.variants.size && !state.variants.has(v) ? ' is-dimmed' : '';
+      const etat = [t.card.levelNone, t.card.levelOwned, t.card.levelMastered][niveau];
+      const bonus = t.variantBonus[v];
+      const infobulle = [bonus, etat].filter(Boolean).join(' — ');
+      return `<button type="button" class="variant${dim}" data-slot="${id}"
+        data-level="${niveau}" style="${variantChipStyle(v)}"
+        title="${infobulle}" aria-label="${nameOf(sprite)} ${t.variant[v]} — ${etat}">
+        <span class="variant__art">${spriteImg(sprite, v, 40, '')}</span>
+        <span class="variant__name">${t.variant[v]}</span>
+        ${niveau === 2 ? `<span class="variant__crown" aria-hidden="true">${COURONNE}</span>` : ''}
+      </button>`;
+    })
+    .join('');
+
+  const bonus = sprite.variants
+    .filter((v) => t.variantBonus[v])
+    .map((v) => `<li><b>${t.variant[v]}</b> : ${t.variantBonus[v]}</li>`);
+
+  return `<article class="card${complete ? ' is-complete' : ''}${actif ? '' : ' card--scheduled'}"
+      data-sprite="${sprite.id}" data-return-saison="${origine.id}"
+      style="--rarity:${rarity.color}">
+    <header class="card__head">
+      <span class="card__art">${spriteImg(sprite, 'normal', 56, nameOf(sprite))}</span>
+      <span class="card__id">
+        <h3 class="card__name">${nameOf(sprite)}</h3>
+        <span class="card__badges">
+          <span class="badge">${t.rarity[sprite.rarity]}</span>
+          <span class="badge badge--return">${fill(t.returns.originTag, { '%s': origine.nom })}</span>
+          ${actif ? '' : `<span class="badge badge--scheduled">${fill(t.returns.scheduledTag, { '%d': dateCourte(depuis) })}</span>`}
+        </span>
+      </span>
+      ${complete ? `<span class="card__done" title="${t.card.complete}">✓</span>` : ''}
+    </header>
+    <p class="card__ability${sprite.ability.verified ? '' : ' is-muted'}">
+      <b>${t.card.ability} :</b> ${abilityText(sprite)}
+    </p>
+    <div class="card__meter">
+      <div class="meter"><i style="width:${total ? (owned / total) * 100 : 0}%"></i></div>
+      <span class="card__count">${fill(t.card.variantsOwned, { '%o': owned, '%t': total })}</span>
+    </div>
+    <div class="variants">${variants}</div>
+    ${bonus.length ? `<ul class="card__bonus">${bonus.join('')}</ul>` : ''}
+    <div class="card__actions">
+      <button type="button" class="card__toggle" data-toggle="${sprite.id}">
+        ${complete ? t.card.uncheckAll : t.card.checkAll}
+      </button>
+      <button type="button" class="card__toggle" data-master="${sprite.id}">
+        ${allMast ? t.card.unmasterAll : t.card.masterAll}
+      </button>
+    </div>
+  </article>`;
+}
+
+function majResumeRessorties(actives) {
+  const total = actives.reduce((n, x) => n + x.sprite.variants.length, 0);
+  const owned = actives.reduce((n, x) => {
+    const col = colRessortie(x.origine.id);
+    return n + x.sprite.variants.filter((v) => col.owned.has(slotId(x.sprite.id, v))).length;
+  }, 0);
+  surElement('#returns-summary', (el) => {
+    el.textContent = fill(t.returns.summary, { '%o': owned, '%t': total, '%s': actives.length });
+  });
+}
+
+function renderReturns() {
+  const section = $('#returns');
+  if (!section) return;
+
+  const { toutes, actives, aVenir } = ressortiesPour(SAISON);
+  section.hidden = !toutes.length;
+  if (!toutes.length) return;
+
+  majResumeRessorties(actives);
+
+  surElement('#returns-next', (el) => {
+    if (!aVenir.length) {
+      el.hidden = true;
+      el.textContent = '';
+      return;
+    }
+    const prochaineDate = [...new Set(aVenir.map((x) => x.depuis))].sort()[0];
+    const noms = aVenir
+      .filter((x) => x.depuis === prochaineDate)
+      .map((x) => nameOf(x.sprite))
+      .join(', ');
+    el.hidden = false;
+    el.textContent = fill(t.returns.nextBanner, { '%d': dateLisible(prochaineDate), '%l': noms });
+  });
+
+  const pool = state.showUnreleased ? toutes : actives;
+  const visibles = sortReturns(pool.filter(matchesReturnFilters));
+  surElement('#returns-grid', (grid) => {
+    grid.innerHTML = visibles.length
+      ? visibles.map(returnCardHtml).join('')
+      : `<p class="empty">${t.returns.empty}</p>`;
+  });
+}
+
+function commitReturnSprite(saisonId, spriteId) {
+  const { toutes, actives } = ressortiesPour(SAISON);
+  const item = toutes.find((x) => x.origine.id === saisonId && x.sprite.id === spriteId);
+  if (!item) return;
+  const col = state.returns.get(saisonId);
+  if (!col) return;
+
+  col.updatedAt = store.saveSeason(item.origine, col.owned, col.mastered);
+  pousserRessortiePlusTard(item.origine);
+
+  const carte = $(`#returns-grid .card[data-return-saison="${saisonId}"][data-sprite="${spriteId}"]`);
+  if (!carte || !matchesReturnFilters(item)) {
+    renderReturns();
+  } else {
+    carte.outerHTML = returnCardHtml(item);
+    majResumeRessorties(actives);
+  }
+}
+
+/**
+ * Re-évalue automatiquement les ressorties programmées au passage à minuit
+ * local (et au retour au premier plan), sans rechargement manuel.
+ */
+let dernierJourLocal = '';
+function planifierBasculeDate() {
+  dernierJourLocal = localDateIso();
+
+  const verifierJour = () => {
+    const maintenant = localDateIso();
+    if (maintenant !== dernierJourLocal) {
+      dernierJourLocal = maintenant;
+      renderReturns();
+    }
+  };
+
+  const armerMinuit = () => {
+    const now = new Date();
+    const minuit = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+    const delai = Math.max(1000, minuit.getTime() - now.getTime());
+    setTimeout(() => {
+      verifierJour();
+      armerMinuit();
+    }, delai);
+  };
+
+  armerMinuit();
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) verifierJour();
+  });
 }
 
 /**
@@ -835,7 +1115,9 @@ function bindImageFallback() {
     (e) => {
       const img = e.target;
       if (!(img instanceof HTMLImageElement) || !img.classList.contains('sprite-img')) return;
-      const sprite = SPRITE_INDEX[img.dataset.sprite];
+      const sprite =
+        SPRITE_INDEX[img.dataset.sprite] ||
+        SAISONS.flatMap((s) => s.sprites).find((sp) => sp.id === img.dataset.sprite);
       if (!sprite) return;
       img.outerHTML = spriteSvg(sprite, img.dataset.variant, Number(img.dataset.size) || 48);
     },
@@ -858,6 +1140,38 @@ function bindEvents() {
     }
     if (cible.dataset.toggle) return toggleSprite(cible.dataset.toggle);
     toggleMastery(cible.dataset.master);
+  });
+
+  surElement('#returns-grid', (grid) => {
+    grid.addEventListener('click', (e) => {
+      const cible = e.target.closest('[data-slot], [data-toggle], [data-master]');
+      if (!cible) return;
+      if (state.locked) return signalerVerrou();
+
+      const carte = cible.closest('.card[data-return-saison]');
+      if (!carte) return;
+      const saisonId = carte.dataset.returnSaison;
+      const spriteId = carte.dataset.sprite;
+      const col = state.returns.get(saisonId);
+      const sprite = col?.saison.sprites.find((sp) => sp.id === spriteId);
+      if (!col || !sprite) return;
+
+      if (cible.dataset.slot) {
+        const slot = cible.dataset.slot;
+        poserNiveauRessortie(col, slot, (niveauRessortie(col, slot) + 1) % NIVEAUX);
+        return commitReturnSprite(saisonId, spriteId);
+      }
+      if (cible.dataset.toggle) {
+        const complet =
+          sprite.variants.length > 0 &&
+          sprite.variants.every((v) => col.owned.has(slotId(sprite.id, v)));
+        for (const v of sprite.variants) poserNiveauRessortie(col, slotId(sprite.id, v), complet ? 0 : 1);
+        return commitReturnSprite(saisonId, spriteId);
+      }
+      const toutMaitrise = sprite.variants.every((v) => col.mastered.has(slotId(sprite.id, v)));
+      for (const v of sprite.variants) poserNiveauRessortie(col, slotId(sprite.id, v), toutMaitrise ? 1 : 2);
+      commitReturnSprite(saisonId, spriteId);
+    });
   });
 
   $('#lock-toggle').addEventListener('click', () => setLock(!state.locked));
@@ -1856,6 +2170,7 @@ function init() {
   // refaite à chaque ouverture ; avec un horodatage neuf, la synchro croirait
   // cet appareil plus récent que le serveur et écraserait ce qu'il contient.
   if (saved.migrated) store.save(state.owned, state.mastered, state.updatedAt);
+  chargerRessorties();
   state.codes = store.loadCodes();
   state.showUnreleased = store.loadPref('showUnreleased', false);
   $('#show-unreleased').checked = state.showUnreleased;
@@ -1878,6 +2193,7 @@ function init() {
   bindSync();
   bindCompare();
   bindCodes();
+  planifierBasculeDate();
 
   // Signale au secours placé dans le HTML que l'application a bien démarré.
   window.__spriteDemarre = true;

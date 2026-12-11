@@ -115,7 +115,7 @@ export function isValidUrl(url) {
  * vivent sous `/saisons/<id>/profiles/…` : un client ancien ne les voit pas, et
  * ne peut donc pas les écraser.
  */
-const racineSaison = () => (SAISON.id === 's3' ? '' : `/saisons/${SAISON.id}`);
+const racineSaison = (saison = SAISON) => (saison.id === 's3' ? '' : `/saisons/${saison.id}`);
 
 const chemin = (config, suite = '') =>
   `${normalizeUrl(config.url)}/rooms/${encodeURIComponent(config.room)}${suite}.json`;
@@ -143,8 +143,8 @@ async function requete(url, options = {}) {
  * Tous les profils du salon.
  * @returns {Promise<Record<string, {name:string, owned:string[], mastered:string[], count:number, updatedAt:number}>>}
  */
-export async function pull(config) {
-  const data = await requete(chemin(config, `${racineSaison()}/profiles`));
+export async function pull(config, saison = SAISON) {
+  const data = await requete(chemin(config, `${racineSaison(saison)}/profiles`));
   if (!data || typeof data !== 'object') return {};
 
   // On assainit : le contenu vient du réseau, il peut être partiel ou modifié.
@@ -168,7 +168,7 @@ export async function pull(config) {
 }
 
 /** Envoie la collection locale sous notre profil. */
-export async function push(config, owned, mastered, updatedAt, codes = new Set()) {
+export async function push(config, owned, mastered, updatedAt, codes = new Set(), saison = SAISON) {
   const corps = {
     name: config.profile,
     owned: [...owned],
@@ -177,11 +177,14 @@ export async function push(config, owned, mastered, updatedAt, codes = new Set()
     count: owned.size,
     updatedAt: updatedAt || Date.now(),
   };
-  await requete(chemin(config, `${racineSaison()}/profiles/${encodeURIComponent(config.profile)}`), {
-    method: 'PUT',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(corps),
-  });
+  await requete(
+    chemin(config, `${racineSaison(saison)}/profiles/${encodeURIComponent(config.profile)}`),
+    {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(corps),
+    }
+  );
   return corps;
 }
 

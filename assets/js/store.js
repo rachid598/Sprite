@@ -7,7 +7,7 @@
  * ALL_SLOTS ne l'est pas — d'où l'octet de version.
  */
 
-import { BIT_SLOTS, CODES, SAISON, migrateSlot } from './data.js';
+import { BIT_SLOTS, SAISON, migrateSlotFor } from './data.js';
 
 /*
  * Chaque saison a sa propre collection, donc sa propre clé — définie dans
@@ -15,7 +15,6 @@ import { BIT_SLOTS, CODES, SAISON, migrateSlot } from './data.js';
  * projet : la renommer rendrait invisibles les collections déjà enregistrées,
  * sans le moindre message d'erreur. Un nom affiché change ; une clé, jamais.
  */
-const cle = () => SAISON.cle;
 const ANCIENNE_CLE = 'sprite-tracker:v2'; // v2 de la Saison 3 uniquement
 /*
  * Octet de tête des codes de partage. Il vaut le numéro de la saison, si bien
@@ -25,17 +24,15 @@ const ANCIENNE_CLE = 'sprite-tracker:v2'; // v2 de la Saison 3 uniquement
 const codeVersion = () => SAISON.codeVersion;
 
 /**
+ * Charge la collection d'une saison quelconque sans basculer la saison active.
  * @returns {{owned:Set<string>, mastered:Set<string>, updatedAt:number, migrated:boolean}}
- * `mastered` est toujours un sous-ensemble de `owned`.
- * `migrated` vaut true si au moins une case portait un ancien nom : l'appelant
- * peut alors réécrire le stockage pour qu'il reparte du vocabulaire courant.
  */
-export function load() {
+export function loadSeason(saison = SAISON) {
   const vide = { owned: new Set(), mastered: new Set(), updatedAt: 0, migrated: false };
   try {
     const raw =
-      localStorage.getItem(cle()) ||
-      (SAISON.id === 's3' ? localStorage.getItem(ANCIENNE_CLE) : null);
+      localStorage.getItem(saison.cle) ||
+      (saison.id === 's3' ? localStorage.getItem(ANCIENNE_CLE) : null);
     if (!raw) return vide;
     const parsed = JSON.parse(raw);
 
@@ -45,7 +42,7 @@ export function load() {
     const migrer = (liste) => {
       const sortie = new Set();
       for (const brut of Array.isArray(liste) ? liste : []) {
-        const propre = migrateSlot(brut);
+        const propre = migrateSlotFor(saison, brut);
         if (propre !== brut) migrated = true; // renommée, ou disparue du jeu
         if (propre) sortie.add(propre);
       }
@@ -62,22 +59,37 @@ export function load() {
 }
 
 /**
- * @param {number} [updatedAt] horodatage à conserver. Sert aux réécritures
- *   techniques (migration) : les inventer plus récents ferait croire à la
- *   synchro que cet appareil est en avance, et il écraserait le serveur.
+ * @returns {{owned:Set<string>, mastered:Set<string>, updatedAt:number, migrated:boolean}}
+ * `mastered` est toujours un sous-ensemble de `owned`.
+ * `migrated` vaut true si au moins une case portait un ancien nom : l'appelant
+ * peut alors réécrire le stockage pour qu'il reparte du vocabulaire courant.
  */
-export function save(owned, mastered = new Set(), updatedAt = Date.now()) {
+export function load() {
+  return loadSeason(SAISON);
+}
+
+/** Enregistre la collection d'une saison quelconque dans son propre stockage. */
+export function saveSeason(saison, owned, mastered = new Set(), updatedAt = Date.now()) {
   const payload = {
     owned: [...owned],
     mastered: [...mastered].filter((s) => owned.has(s)),
     updatedAt,
   };
   try {
-    localStorage.setItem(cle(), JSON.stringify(payload));
+    localStorage.setItem(saison.cle, JSON.stringify(payload));
   } catch {
     /* mode privé ou quota plein : la session reste utilisable en mémoire */
   }
   return payload.updatedAt;
+}
+
+/**
+ * @param {number} [updatedAt] horodatage à conserver. Sert aux réécritures
+ *   techniques (migration) : les inventer plus récents ferait croire à la
+ *   synchro que cet appareil est en avance, et il écraserait le serveur.
+ */
+export function save(owned, mastered = new Set(), updatedAt = Date.now()) {
+  return saveSeason(SAISON, owned, mastered, updatedAt);
 }
 
 /* ------------------------------------------------------ codes du lobby */
@@ -91,14 +103,18 @@ export function save(owned, mastered = new Set(), updatedAt = Date.now()) {
  * `migrateSlot` : la liste peut s'allonger ou perdre une entrée sans casser
  * ce qui est enregistré.
  */
-export function loadCodes() {
+export function loadCodesFor(saison = SAISON) {
   try {
-    const brut = JSON.parse(localStorage.getItem(SAISON.cleCodes) || '{}');
-    const connus = new Set(CODES.map((c) => c.id));
+    const brut = JSON.parse(localStorage.getItem(saison.cleCodes) || '{}');
+    const connus = new Set((saison.codes || []).map((c) => c.id));
     return new Set((Array.isArray(brut.used) ? brut.used : []).filter((id) => connus.has(id)));
   } catch {
     return new Set();
   }
+}
+
+export function loadCodes() {
+  return loadCodesFor(SAISON);
 }
 
 export function saveCodes(used) {

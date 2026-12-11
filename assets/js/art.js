@@ -151,6 +151,9 @@ export function spriteSvg(sprite, variant = 'normal', size = 64) {
 export function variantChipStyle(variantId) {
   const paint = VARIANT_PAINT[variantId];
   const v = VARIANT_INDEX[variantId];
-  if (!paint) return `--chip-a:${v.accent};--chip-b:${v.accent}`;
+  if (!paint) {
+    const accent = v ? v.accent : '#8ab4ff';
+    return `--chip-a:${accent};--chip-b:${accent}`;
+  }
   return `--chip-a:${paint[0]};--chip-b:${paint[1]}`;
 }
