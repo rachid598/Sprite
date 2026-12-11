@@ -1885,6 +1885,58 @@ dialog p {
   flex-wrap: wrap;
 }
 
+/* ----------------------------------------------------------- ressorties */
+
+.returns {
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.returns__head {
+  align-items: flex-start;
+}
+
+.returns__intro {
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  max-width: 62ch;
+}
+
+.returns__meta {
+  white-space: nowrap;
+}
+
+.returns__next {
+  border-left-color: var(--accent);
+  background: rgba(111, 210, 255, 0.08);
+}
+
+.card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.badge--return {
+  color: var(--accent);
+  background: rgba(111, 210, 255, 0.12);
+  border: 1px solid rgba(111, 210, 255, 0.28);
+}
+
+.badge--scheduled {
+  color: var(--accent-2);
+  background: rgba(176, 107, 255, 0.14);
+  border: 1px solid rgba(176, 107, 255, 0.34);
+}
+
+.card--scheduled {
+  border-style: dashed;
+  opacity: 0.86;
+}
+
 /* -------------------------------------------------------------- footer */
 
 .site-footer {

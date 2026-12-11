@@ -16,6 +16,16 @@ const fr = {
       'Ces Sprites ne se trouvent plus en partie : la collection reste consultable et modifiable, mais elle n\'évoluera plus.',
     otherSeasonBackup: 'Cette sauvegarde vient d\'une autre saison. Basculez dessus avant de l\'importer.',
   },
+  returns: {
+    heading: 'Ressorties de la saison',
+    intro:
+      'Esprits d\'anciennes saisons de retour en partie (+10 % d\'EXP d\'esprit). Votre progression est partagée directement avec leur saison d\'origine.',
+    summary: '%o / %t variantes · %s Sprites',
+    nextBanner: 'Activation automatique le %d : %l.',
+    originTag: 'De retour · %s',
+    scheduledTag: 'Actif le %d',
+    empty: 'Aucune ressortie ne correspond à ces filtres.',
+  },
   codes: {
     heading: 'Codes du panneau admin',
     intro:

@@ -115,6 +115,30 @@ function controler() {
   if (DATA_DATE > aujourdhui) ko(`DATA_DATE (${DATA_DATE}) est dans le futur`);
   else console.log(`  info — données datées du ${DATA_DATE}`);
 
+  /* ---------------------------------------------------------- ressorties */
+
+  const ressorties = D.SAISON.ressorties || [];
+  if (ressorties.length) {
+    const vuesRessorties = new Set();
+    for (const r of ressorties) {
+      const origine = SAISONS.find((s) => s.id === r.saison);
+      if (!origine) {
+        ko(`ressortie : saison d'origine inconnue « ${r.saison} »`);
+        continue;
+      }
+      if (!origine.sprites.some((sp) => sp.id === r.id)) {
+        ko(`ressortie : Sprite « ${r.id} » introuvable dans « ${r.saison} »`);
+      }
+      if (r.depuis && !/^\d{4}-\d{2}-\d{2}$/.test(r.depuis)) {
+        ko(`ressortie ${r.id} : date « ${r.depuis} » invalide (attendu AAAA-MM-JJ)`);
+      }
+      const cleR = `${r.saison}:${r.id}`;
+      if (vuesRessorties.has(cleR)) ko(`ressortie en double : ${cleR}`);
+      vuesRessorties.add(cleR);
+    }
+    ok(`${ressorties.length} ressortie(s) configurée(s)`);
+  }
+
   /* -------------------------------------- bloc à recopier le cas échéant */
 
   if (horsOrdre.length) {

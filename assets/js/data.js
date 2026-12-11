@@ -317,21 +317,31 @@ const VARIANT_RENAMES_S3 = {
 };
 
 /**
- * Ramène une case au vocabulaire courant.
+ * Ramène une case au vocabulaire courant pour une saison donnée.
+ * @param {object} saison entrée de SAISONS
+ * @param {string} slot au format `<sprite>:<variante>`
+ * @returns {string|null} null si le Sprite ou la variante n'existe plus
+ */
+export function migrateSlotFor(saison, slot) {
+  const [sprite, variante] = String(slot).split(':');
+  if (!sprite || !variante) return null;
+
+  const s = (saison.renames && saison.renames[sprite]) || sprite;
+  const v = (saison.variantRenames && saison.variantRenames[variante]) || variante;
+
+  const entree = saison.sprites.find((x) => x.id === s);
+  if (!entree) return null;
+  if (!entree.variants.includes(v) && !(entree.unreleased || []).includes(v)) return null;
+  return `${s}:${v}`;
+}
+
+/**
+ * Ramène une case au vocabulaire courant de la saison active.
  * @param {string} slot au format `<sprite>:<variante>`
  * @returns {string|null} null si le Sprite ou la variante n'existe plus
  */
 export function migrateSlot(slot) {
-  const [sprite, variante] = String(slot).split(':');
-  if (!sprite || !variante) return null;
-
-  const s = RENAMES[sprite] || sprite;
-  const v = VARIANT_RENAMES[variante] || variante;
-
-  const entree = SPRITES.find((x) => x.id === s);
-  if (!entree) return null;
-  if (!entree.variants.includes(v) && !(entree.unreleased || []).includes(v)) return null;
-  return `${s}:${v}`;
+  return migrateSlotFor(SAISON, slot);
 }
 
 
@@ -992,10 +1002,22 @@ export const SAISONS = [
     renames: {},
     variantRenames: {},
     slotOrder: SLOT_ORDER_INFINITE,
-    dataDate: '2026-12-06',
+    dataDate: '2026-12-11',
     dropDate: '',
     codes: [],
     cleCodes: 'spiritdex:codes:infinite',
+    // Anciens esprits réintroduits pendant la saison — leur progression reste
+    // liée à leur saison d'origine (`saison`), et `depuis` (AAAA-MM-JJ, heure
+    // locale) déclenche automatiquement l'activation à la date prévue.
+    ressorties: [
+      { saison: 's3', id: 'water', depuis: '2026-12-05' },
+      { saison: 's3', id: 'ghost', depuis: '2026-12-05' },
+      { saison: 's3', id: 'peely', depuis: '2026-12-05' },
+      { saison: 's3', id: 'air', depuis: '2026-12-12' },
+      { saison: 's3', id: 'seven', depuis: '2026-12-12' },
+      { saison: 's3', id: 'aura', depuis: '2026-12-12' },
+      { saison: 's3', id: 'zeropoint', depuis: '2026-12-12' },
+    ],
   },
   {
     id: 'onepiece',
@@ -1052,6 +1074,35 @@ export const SAISONS = [
 
 export const SAISON_DEFAUT = 'infinite';
 export const getSaison = (id) => SAISONS.find((s) => s.id === id) || SAISONS[0];
+
+/** Date du jour au format ISO local `AAAA-MM-JJ` (évite les décalages UTC à minuit). */
+export function localDateIso(now = new Date()) {
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Résout les ressorties configurées sur une saison pour une date locale donnée.
+ * Les entrées dont `depuis <= dateIso` sont actives ; les suivantes restent
+ * programmées jusqu'à cette date.
+ */
+export function ressortiesPour(saison = SAISON, dateIso = localDateIso()) {
+  const toutes = [];
+  for (const r of saison.ressorties || []) {
+    const origine = SAISONS.find((s) => s.id === r.saison);
+    const sprite = origine?.sprites.find((sp) => sp.id === r.id);
+    if (!origine || !sprite) continue;
+    const actif = !r.depuis || r.depuis <= dateIso;
+    toutes.push({ origine, sprite, depuis: r.depuis || '', actif });
+  }
+  return {
+    toutes,
+    actives: toutes.filter((x) => x.actif),
+    aVenir: toutes.filter((x) => !x.actif),
+  };
+}
 
 /*
  * Ces liaisons sont volontairement `let` : les modules ES les exposent de façon
