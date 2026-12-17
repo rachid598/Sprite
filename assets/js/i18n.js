@@ -177,6 +177,7 @@ const fr = {
     cursed: 'Maudit',
     infinite: 'Infinité',
     requiem: 'Requiem',
+    frozen: 'Gelé',
   },
   /*
    * Effets propres à une variante, cumulables avec celui du Sprite. Textes
@@ -185,6 +186,7 @@ const fr = {
    * absente signifie « aucun bonus documenté » : on n'affiche alors rien.
    */
   variantBonus: {
+    frozen: 'Augmente les chances de trouver du butin légendaire dans les coffres.',
     gold: 'Multiplie par 3 l\'EXP obtenue en réalisant des éliminations.',
     gummy: 'Obtenez 20 % de poussière de sprite supplémentaire lors de l\'extraction.',
     galaxy: 'Gagnez 30 % de munitions supplémentaires à chaque fois que vous en ramassez dans le monde.',
@@ -202,6 +204,10 @@ const fr = {
     infinite: 'Octroie de la poussière spirituelle toutes les quelques secondes dans les lieux-dits de l\'Infinité.',
   },
   ability: {
+    pepp: 'Accorde un effet de piment en sprintant et augmente la vitesse.',
+    chiri: 'Accélère votre réanimation et celle de vos équipiers.',
+    snowbud: 'Permet de glisser plus vite grâce à la glace.',
+    glitch: 'Améliore un objet aléatoire de votre inventaire à chaque niveau.',
     // Infinité Saison 1 (Chapitre 8 Saison 1)
     fixem: 'Les véhicules dans lesquels vous montez ont plus de PV et consomment moins de carburant ; les PV supplémentaires augmentent à chaque niveau.',
     specks: 'Les esprits dans votre inventaire gagnent un pourcentage de l’XP d’esprit obtenue ; le pourcentage augmente à chaque niveau.',
@@ -294,6 +300,10 @@ const fr = {
     onewishwillow: 'Extrait les esprits équipés des adversaires éliminés. Repousse les objets et les joueurs lorsque vous subissez des dégâts ; révèle votre position sur la carte lorsque vous le retirez.',
   },
   name: {
+    pepp: 'Pepp',
+    chiri: 'Chiri',
+    snowbud: 'Snowbud',
+    glitch: 'Glitch',
     // Infinité Saison 1 (Chapitre 8 Saison 1) — noms FR relevés le 6 décembre 2026
     fixem: 'Mécanou',
     specks: 'Miss Malice',
