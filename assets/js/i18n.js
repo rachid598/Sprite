@@ -177,7 +177,7 @@ const fr = {
     cursed: 'Maudit',
     infinite: 'Infinité',
     requiem: 'Requiem',
-    frozen: 'Gelé',
+    frozen: 'Givre',
   },
   /*
    * Effets propres à une variante, cumulables avec celui du Sprite. Textes
@@ -300,9 +300,9 @@ const fr = {
     onewishwillow: 'Extrait les esprits équipés des adversaires éliminés. Repousse les objets et les joueurs lorsque vous subissez des dégâts ; révèle votre position sur la carte lorsque vous le retirez.',
   },
   name: {
-    pepp: 'Pepp',
-    chiri: 'Chiri',
-    snowbud: 'Snowbud',
+    pepp: 'Carolina',
+    chiri: 'Pom-Pom',
+    snowbud: 'Nieves',
     glitch: 'Glitch',
     // Infinité Saison 1 (Chapitre 8 Saison 1) — noms FR relevés le 6 décembre 2026
     fixem: 'Mécanou',
