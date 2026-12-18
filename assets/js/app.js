@@ -16,15 +16,15 @@ import {
   unreleasedOf,
   localDateIso,
   ressortiesPour,
-} from './data.js';
-import { getStrings } from './i18n.js';
-import { VERSION_APP } from './version.js';
-import { spriteImg, spriteSvg, variantChipStyle } from './art.js';
-import * as store from './store.js';
-import { registerServiceWorker, applyUpdate, chercherMaj, trackInstall, estInstallee, estIos } from './pwa.js';
+} from './data.js?v=6f2a5d0';
+import { getStrings } from './i18n.js?v=6f2a5d0';
+import { VERSION_APP } from './version.js?v=6f2a5d0';
+import { spriteImg, spriteSvg, variantChipStyle } from './art.js?v=6f2a5d0';
+import * as store from './store.js?v=6f2a5d0';
+import { registerServiceWorker, applyUpdate, chercherMaj, trackInstall, estInstallee, estIos } from './pwa.js?v=6f2a5d0';
 // Fichier nommé « salon » et non « sync » : certains bloqueurs de publicité
 // filtrent les scripts contenant « sync », terme courant du pistage.
-import * as sync from './salon.js';
+import * as sync from './salon.js?v=6f2a5d0';
 
 /*
  * Empreinte du dépôt déployé, lue sur l'URL de ce module : le déploiement y

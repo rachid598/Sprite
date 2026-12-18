@@ -7,7 +7,7 @@
  * ALL_SLOTS ne l'est pas — d'où l'octet de version.
  */
 
-import { BIT_SLOTS, SAISON, migrateSlotFor } from './data.js';
+import { BIT_SLOTS, SAISON, migrateSlotFor } from './data.js?v=6f2a5d0';
 
 /*
  * Chaque saison a sa propre collection, donc sa propre clé — définie dans

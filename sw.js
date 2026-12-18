@@ -6,7 +6,7 @@
  *   - autres URL   : cache d'abord, puis réseau (les assets sont versionnés)
  */
 
-const BUILD = '__BUILD__';
+const BUILD = '6f2a5d0';
 const CACHE = 'sprite-tracker-' + BUILD;
 
 // 401 fichiers, dont 382 illustrations.
