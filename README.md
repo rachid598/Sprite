@@ -8,7 +8,7 @@ Site statique, sans dépendances, sans build, sans backend. Tout tourne dans le 
 ## Fonctionnalités
 
 - **Quatre saisons** — le sélecteur propose « Infinité S1 » (Chapitre 8, 14
-  esprits / 29 cases, plus 14 variantes à venir), « Saison One Piece » (17 esprits / 59 cases), la
+  esprits / 28 cases, plus 15 variantes à venir), « Saison One Piece » (17 esprits / 59 cases), la
   Saison 4 (*Override*, 27 Sprites / 162 cases) et la Saison 3 (25 Sprites /
   117 cases). Chaque saison a sa collection, ses variantes, son stockage et sa
   branche de synchronisation : rien ne se mélange, rien ne s'écrase.

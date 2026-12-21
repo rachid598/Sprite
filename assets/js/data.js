@@ -968,15 +968,17 @@ const SPRITES_INFINITE = [
   { id: 'nox', rarity: 'legendary', shape: 'moon', palette: ['#60a5fa', '#1d4ed8'] },
   { id: 'fin', rarity: 'mythic', shape: 'bolt', palette: ['#63e6ff', '#d946ef'] },
   { id: 'pepp', rarity: 'rare', shape: 'orb', palette: ['#ff914b', '#a33218'] },
-  { id: 'chiri', rarity: 'epic', shape: 'orb', palette: ['#f5a6c5', '#a84671'] },
+  { id: 'chiri', rarity: 'legendary', shape: 'orb', palette: ['#f5a6c5', '#a84671'] },
   { id: 'snowbud', rarity: 'legendary', shape: 'orb', palette: ['#dff6ff', '#69a5cf'] },
   { id: 'glitch', rarity: 'mythic', shape: 'orb', palette: ['#b2a1ff', '#5a3f9f'] },
 ].map((sprite) => ({
   ...sprite,
   dropRate: 0,
   dropUnverified: true,
-  variants: sprite.id === 'nox' ? ['normal', 'infinite', 'requiem'] : ['normal', 'infinite'],
-  unreleased: ['frozen'],
+  variants: sprite.id === 'nox' ? ['normal', 'requiem', 'frozen'] :
+    sprite.id === 'fin' ? ['normal'] : ['normal', 'infinite'],
+  unreleased: sprite.id === 'nox' ? ['infinite'] :
+    sprite.id === 'fin' ? ['infinite', 'frozen'] : ['frozen'],
   ability: { verified: true },
 }));
 
@@ -1015,7 +1017,7 @@ export const SAISONS = [
     renames: {},
     variantRenames: {},
     slotOrder: SLOT_ORDER_INFINITE,
-    dataDate: '2026-12-17',
+    dataDate: '2026-12-21',
     dropDate: '',
     codes: [],
     cleCodes: 'spiritdex:codes:infinite',
