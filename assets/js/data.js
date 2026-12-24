@@ -975,10 +975,9 @@ const SPRITES_INFINITE = [
   ...sprite,
   dropRate: 0,
   dropUnverified: true,
-  variants: sprite.id === 'nox' ? ['normal', 'requiem', 'frozen'] :
-    sprite.id === 'fin' ? ['normal'] : ['normal', 'infinite'],
+  variants: sprite.id === 'nox' ? ['normal', 'requiem', 'frozen'] : ['normal', 'infinite'],
   unreleased: sprite.id === 'nox' ? ['infinite'] :
-    sprite.id === 'fin' ? ['infinite', 'frozen'] : ['frozen'],
+    ['frozen'],
   ability: { verified: true },
 }));
 
@@ -1017,7 +1016,7 @@ export const SAISONS = [
     renames: {},
     variantRenames: {},
     slotOrder: SLOT_ORDER_INFINITE,
-    dataDate: '2026-12-21',
+    dataDate: '2026-12-24',
     dropDate: '',
     codes: [],
     cleCodes: 'spiritdex:codes:infinite',
