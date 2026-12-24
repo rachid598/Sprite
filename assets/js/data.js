@@ -975,9 +975,8 @@ const SPRITES_INFINITE = [
   ...sprite,
   dropRate: 0,
   dropUnverified: true,
-  variants: sprite.id === 'nox' ? ['normal', 'requiem', 'frozen'] : ['normal', 'infinite'],
-  unreleased: sprite.id === 'nox' ? ['infinite'] :
-    ['frozen'],
+  variants: sprite.id === 'nox' ? ['normal', 'requiem', 'frozen'] : ['normal', 'infinite', 'frozen'],
+  unreleased: sprite.id === 'nox' ? ['infinite'] : [],
   ability: { verified: true },
 }));
 
